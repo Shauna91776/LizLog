@@ -3,11 +3,18 @@ from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
 from database import engine, Base, SessionLocal
-from models import IssueDB
+from models import IssueDB, UserDB
 from sqlalchemy.orm import Session
 
-import models
 
+#python -m uvicorn main:app --reload
+
+#check running server
+#netstat -ano | findstr :8000
+#taskkill /PID 24724 /F``
+
+app =FastAPI()
+Base.metadata.create_all(bind=engine)
 
 #handles database being open, do work and close lifecycle
 def get_db():
@@ -20,8 +27,8 @@ def get_db():
 #create database tables
 #creates issues.db (database file)
 #shift from python list(temporary) ---> real sql database
-Base.metadata.create_all(bind=engine)
-app =FastAPI()
+
+
 
 #venv\Scripts\Activate.ps1
 #python -m uvicorn main:app --reload
@@ -51,6 +58,7 @@ class UserCreate(BaseModel):
     
 @app.post("/users")
 def create_user(user:UserCreate, db: Session = Depends(get_db)):
+    print("USER ENDPOINT HIT")
     
     db_user= UserDB(
         name=user.name,
@@ -62,9 +70,31 @@ def create_user(user:UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(db_user)
     
-    return {"message": "user created",
+    return {"message": "user created successfully",
             "id": db_user.id
             }
+    
+#filters data per user
+@app.get("/users/{user_id}/issues")
+def get_user_issues(user_id: int, db: Session =Depends(get_db)):
+    
+    issues =db.query(IssueDB).filter(IssueDB.user_id == user_id).all()
+    
+    return {
+        "user_id": user_id,
+        "issues": [
+        {
+            "id": i.id,
+            "reference_number": i.reference_number,
+            "title": i.title,
+            "description": i.description,
+            "location": i.location,
+            "status": i.status,
+            "user_id": i.user_id
+        }
+        for i in issues
+    ]
+    }
     
     
 #create temp storage    
@@ -100,5 +130,16 @@ def get_issues(db: Session = Depends(get_db)):
     issues =db.query(IssueDB).all()
     return {
         "count": len(issues),
-        "issues": issues
+        "issues":  [
+        {
+            "id": i.id,
+            "reference_number": i.reference_number,
+            "title": i.title,
+            "description": i.description,
+            "location": i.location,
+            "status": i.status,
+            "user_id": i.user_id
+        }
+        for i in issues
+    ]
     }

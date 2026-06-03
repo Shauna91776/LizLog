@@ -1,8 +1,9 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
 from datetime import datetime
 from database import Base
+from sqlalchemy.orm import relationship
 
-from database import Base
+
 
 #gatabase fro each user
 class UserDB(Base):
@@ -12,6 +13,7 @@ class UserDB(Base):
     name = Column(String, index=True)
     email = Column(String, unique=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+    issues = relationship("IssueDB", back_populates= "user")
     
 
 #database for each issue
@@ -28,3 +30,4 @@ class IssueDB(Base):
     
     #foreign key means each issue belongs to a user
     user_id = Column(Integer, ForeignKey("users.id"))
+    user= relationship("UserDB", back_populates="issues")
