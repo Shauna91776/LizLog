@@ -1,0 +1,30 @@
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
+from datetime import datetime
+from database import Base
+
+from database import Base
+
+#gatabase fro each user
+class UserDB(Base):
+    
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, index=True)
+    email = Column(String, unique=True, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+
+#database for each issue
+class IssueDB(Base):
+    __tablename__ = "issues"
+
+    id = Column(Integer, primary_key=True, index=True)
+    reference_number = Column(String, index=True)
+    title = Column(String)
+    description = Column(String)
+    location = Column(String)
+    status = Column(String, default="open")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    #foreign key means each issue belongs to a user
+    user_id = Column(Integer, ForeignKey("users.id"))
