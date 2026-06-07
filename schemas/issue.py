@@ -8,7 +8,7 @@ class IssueCreate(BaseModel):
     title: str
     description: str
     location: str
-    user_id: int
+    
 
 
 class IssueResponse(BaseModel):
