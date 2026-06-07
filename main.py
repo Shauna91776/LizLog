@@ -15,6 +15,7 @@
 # #netstat -ano | findstr :8000
 # #taskkill /PID 24724 /F
 # #Remove-Item -Force .\issues.db
+#Remove-Item issues.db
 
 # app =FastAPI()
 # Base.metadata.create_all(bind=engine)
@@ -129,15 +130,19 @@
 
 from fastapi import FastAPI
 from database import Base, engine
+from routers import users, issues, auth
 
 from routers import users, issues
 
+
 app = FastAPI()
+
 
 Base.metadata.create_all(bind=engine)
 
 app.include_router(users.router)
 app.include_router(issues.router)
+app.include_router(auth.router)
 
 
 @app.get("/")

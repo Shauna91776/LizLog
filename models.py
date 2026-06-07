@@ -14,6 +14,7 @@ class UserDB(Base):
     email = Column(String, unique=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     issues = relationship("IssueDB", back_populates= "user")
+    password= Column(String)
     
 
 #database for each issue

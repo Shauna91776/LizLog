@@ -8,6 +8,7 @@ from datetime import datetime
 class UserCreate(BaseModel):
     name: str
     email: str
+    password: str
 
 
 # what you RETURN to frontend

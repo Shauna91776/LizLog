@@ -2,12 +2,6 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from database import SessionLocal
-from models import UserDB
-from schemas.user import UserCreate, UserResponse
-from services.user_service import create_user
-from models import UserDB
-from models import IssueDB
-
 from schemas.user import UserCreate, UserResponse
 from services.user_service import create_user, get_users
 
@@ -25,8 +19,10 @@ def get_db():
         
 @router.post("/users", response_model=UserResponse)
 def create_user_route(user: UserCreate, db: Session = Depends(get_db)):
+    print("PASSWORD RECEIVED:", user.password)
+    print("PASSWORD LENGTH:", len(user.password))
     
-    return create_user(db, user.name, user.email)
+    return create_user(db, user.name, user.email, user.password)
         
 @router.get("/users", response_model=list[UserResponse])
 def get_users_route(db: Session = Depends(get_db)):
