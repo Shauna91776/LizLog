@@ -27,25 +27,28 @@ def create_issue_route(
 ):
 
     return create_issue(
-        db,
-        issue.reference_number,
-        issue.title,
-        issue.description,
-        issue.location,
-        current_user.id   # 🔥 AUTO LINK USER
+        db=db,
+        reference_number=issue.reference_number,
+        title=issue.title,
+        description=issue.description,
+        location=issue.location,
+        user_id=current_user.id
     )
 
 
 # GET ALL ISSUES
 @router.get("/issues", response_model=list[IssueResponse])
-def get_issues_route(db: Session = Depends(get_db)):
-    return get_issues(db)
+def get_my_issues_route(
+    db: Session = Depends(get_db), 
+    current_user = Depends(get_current_user)
+    ):
+    return get_user_issues(db, current_user.id)
 
 
-# GET USER ISSUES
-@router.get("/users/{user_id}/issues", response_model=list[IssueResponse])
-def get_user_issues_route(user_id: int, db: Session = Depends(get_db)):
-    return get_user_issues(db, user_id)
+# # GET USER ISSUES
+# @router.get("/users/{user_id}/issues", response_model=list[IssueResponse])
+# def get_user_issues_route(user_id: int, db: Session = Depends(get_db)):
+#     return get_user_issues(db, user_id)
 
 
 # TEST AUTH

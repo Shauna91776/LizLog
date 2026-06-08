@@ -17,6 +17,7 @@ class UserResponse(BaseModel):
     name: str
     email: str
     created_at: datetime
+    role: str
 
     class Config:
         from_attributes = True

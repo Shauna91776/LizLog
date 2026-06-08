@@ -9,12 +9,14 @@ from sqlalchemy.orm import relationship
 class UserDB(Base):
     
     __tablename__ = "users"
+    
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, index=True)
     email = Column(String, unique=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     issues = relationship("IssueDB", back_populates= "user")
     password= Column(String)
+    role = Column(String, default="user")
     
 
 #database for each issue

@@ -10,7 +10,9 @@ def create_user(db: Session, name: str, email:str, password:str):
     db_user = UserDB(
         name=name,
         email=email,
-        password= hash_password(password)
+        password= hash_password(password),
+        role = "user"
+        
     )
     
     
@@ -20,7 +22,7 @@ def create_user(db: Session, name: str, email:str, password:str):
     
     return db_user
 
-def get_users(db):
+def get_users(db: Session):
     return db.query(UserDB).all()
 
 

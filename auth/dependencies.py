@@ -17,7 +17,7 @@ def get_db():
         
         
 def get_current_user(token=Depends(security), db: Session = Depends(get_db)):
-    raw_token = token.credentials.replace("Bearer ", "")
+    raw_token = token.credentials
     payload = decode_access_token(raw_token)
 
     if not payload:
@@ -34,3 +34,10 @@ def get_current_user(token=Depends(security), db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="User not found")
 
     return user
+
+def get_current_user_data(user = Depends(get_current_user)):
+    return {
+        "id":user.id,
+        "email":user.email,
+        "role": user.role
+    }

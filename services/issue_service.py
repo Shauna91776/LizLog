@@ -21,5 +21,5 @@ def get_issues(db: Session):
     return db.query(IssueDB).all()
 
 
-def get_user_issues(db: Session, user_id: int):
+def get_user_issues(db, user_id: int):
     return db.query(IssueDB).filter(IssueDB.user_id == user_id).all()
