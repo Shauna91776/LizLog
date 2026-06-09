@@ -131,6 +131,7 @@
 from fastapi import FastAPI
 from database import Base, engine
 from routers import users, issues, auth
+from fastapi.staticfiles import StaticFiles
 
 from routers import users, issues
 import os
@@ -157,6 +158,8 @@ Base.metadata.create_all(bind=engine)
 app.include_router(users.router)
 app.include_router(issues.router)
 app.include_router(auth.router)
+#adding html files
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 @app.get("/")

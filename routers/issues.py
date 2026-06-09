@@ -3,7 +3,14 @@ from sqlalchemy.orm import Session
 
 from database import SessionLocal
 from schemas.issue import IssueCreate, IssueResponse, IssueUpdate
-from services.issue_service import create_issue, get_issues, get_user_issues, get_issue_by_id, update_issue,delete_issue
+from services.issue_service import (
+    create_issue,
+    get_issues,
+    get_user_issues,
+    get_issue_by_id,
+    update_issue,
+    delete_issue,
+)
 from auth.dependencies import get_current_user
 
 router = APIRouter()
@@ -33,18 +40,20 @@ def create_issue_route(
         description=issue.description,
         location=issue.location,
         user_id=current_user.id
+        
+
     )
 
 
 # GET all ISSUES
 @router.get("/issues", response_model=list[IssueResponse])
-def get_my_issues_route(
+def get_issues_route(
     db: Session = Depends(get_db)):
     return get_issues(db)
 
 
 #GET MY ISSUES
-@router.get("/issues", response_model=list[IssueResponse])
+@router.get("/my-issues", response_model=list[IssueResponse])
 def get_my_issues_route(
     db: Session = Depends(get_db), 
     current_user = Depends(get_current_user)
@@ -71,7 +80,7 @@ def protected_route(current_user=Depends(get_current_user)):
         "user": current_user.email
     }
 
-@router.get("/issues/{issue_id}", response_model = list[IssueResponse])
+@router.get("/issues/{issue_id}", response_model = IssueResponse)
 def get_issue_route(issue_id: int, db: Session = Depends(get_db)):
     issue = get_issue_by_id(db,issue_id)
 
