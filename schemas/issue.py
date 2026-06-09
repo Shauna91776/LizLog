@@ -23,3 +23,11 @@ class IssueResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+
+class IssueUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    location: Optional[str] = None
+    status: Optional[str] = None     

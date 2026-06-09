@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import SessionLocal
-from schemas.issue import IssueCreate, IssueResponse
-from services.issue_service import create_issue, get_issues, get_user_issues
+from schemas.issue import IssueCreate, IssueResponse, IssueUpdate
+from services.issue_service import create_issue, get_issues, get_user_issues, get_issue_by_id, update_issue,delete_issue
 from auth.dependencies import get_current_user
 
 router = APIRouter()
@@ -36,13 +36,25 @@ def create_issue_route(
     )
 
 
-# GET ALL ISSUES
+# GET all ISSUES
+@router.get("/issues", response_model=list[IssueResponse])
+def get_my_issues_route(
+    db: Session = Depends(get_db)):
+    return get_issues(db)
+
+
+#GET MY ISSUES
 @router.get("/issues", response_model=list[IssueResponse])
 def get_my_issues_route(
     db: Session = Depends(get_db), 
     current_user = Depends(get_current_user)
     ):
     return get_user_issues(db, current_user.id)
+
+#GET A SPECIFIC USERS ISSUES
+@router.get("/users/{user_id}/issues", response_model=list[IssueResponse])
+def get_user_issues_route(user_id: int, db: Session = Depends(get_db)):
+    return get_user_issues(db, user_id)
 
 
 # # GET USER ISSUES
@@ -57,4 +69,48 @@ def protected_route(current_user=Depends(get_current_user)):
     return {
         "message": "You are logged in",
         "user": current_user.email
+    }
+
+@router.get("/issues/{issue_id}", response_model = list[IssueResponse])
+def get_issue_route(issue_id: int, db: Session = Depends(get_db)):
+    issue = get_issue_by_id(db,issue_id)
+
+    #error handeling
+    if not issue:
+        raise HTTPException(
+            status_code=404,
+            detail = "Issue not found"
+        )
+    return issue
+
+
+#allows issues to to be updated
+@router.put("/issues/{issue_id}", response_model=IssueResponse)
+def update_issue_route(
+    issue_id: int,
+    updates: IssueUpdate,
+    db: Session = Depends(get_db)
+):
+    issue = update_issue(db, issue_id, updates)
+
+    if not issue:
+        raise HTTPException(status_code=404, detail="Issue not found")
+
+    return issue
+
+@router.delete("/issues/{issue_id}")
+def delete_issue_route(
+    issue_id: int,
+    db: Session = Depends(get_db)
+):
+    deleted = delete_issue(db, issue_id)
+
+    if not deleted:
+         raise HTTPException(
+            status_code=404,
+            detail="Issue not found"
+        )
+
+    return {
+        "message": "Issue deleted successfully"
     }

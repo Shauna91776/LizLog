@@ -133,6 +133,20 @@ from database import Base, engine
 from routers import users, issues, auth
 
 from routers import users, issues
+import os
+
+
+# #python -m uvicorn main:app --reload
+
+# #check running server
+# #netstat -ano | findstr :8000
+# #taskkill /PID 24724 /F
+# #Remove-Item -Force .\issues.db
+#Remove-Item issues.db
+
+#python3 -m venv myenv
+#source venv/bin/activate
+
 
 
 app = FastAPI()
