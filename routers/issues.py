@@ -48,9 +48,13 @@ def create_issue_route(
 # GET all ISSUES
 @router.get("/issues", response_model=list[IssueResponse])
 def get_issues_route(
-    db: Session = Depends(get_db)):
-    return get_issues(db)
-
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
+):
+    if current_user.role == "admin":
+        return get_issues(db)
+    
+    return get_user_issues(db, current_user.id)
 
 #GET MY ISSUES
 @router.get("/my-issues", response_model=list[IssueResponse])
@@ -61,12 +65,6 @@ def get_my_issues_route(
     return get_user_issues(db, current_user.id)
 
 #GET A SPECIFIC USERS ISSUES
-@router.get("/users/{user_id}/issues", response_model=list[IssueResponse])
-def get_user_issues_route(user_id: int, db: Session = Depends(get_db)):
-    return get_user_issues(db, user_id)
-
-
-# # GET USER ISSUES
 # @router.get("/users/{user_id}/issues", response_model=list[IssueResponse])
 # def get_user_issues_route(user_id: int, db: Session = Depends(get_db)):
 #     return get_user_issues(db, user_id)
@@ -80,46 +78,55 @@ def protected_route(current_user=Depends(get_current_user)):
         "user": current_user.email
     }
 
-@router.get("/issues/{issue_id}", response_model = IssueResponse)
-def get_issue_route(issue_id: int, db: Session = Depends(get_db)):
-    issue = get_issue_by_id(db,issue_id)
+@router.get("/issues/{issue_id}", response_model=IssueResponse)
+def get_issue_route(
+    issue_id: int,
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
+):
+    issue = get_issue_by_id(db, issue_id)
 
-    #error handeling
     if not issue:
-        raise HTTPException(
-            status_code=404,
-            detail = "Issue not found"
-        )
-    return issue
+        raise HTTPException(status_code=404, detail="Issue not found")
 
+    if current_user.role != "admin" and issue.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not allowed")
+
+    return issue
 
 #allows issues to to be updated
 @router.put("/issues/{issue_id}", response_model=IssueResponse)
 def update_issue_route(
     issue_id: int,
     updates: IssueUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
 ):
-    issue = update_issue(db, issue_id, updates)
+    issue = get_issue_by_id(db, issue_id)
 
     if not issue:
         raise HTTPException(status_code=404, detail="Issue not found")
 
-    return issue
+    
+    if current_user.role != "admin" and issue.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not allowed")
+
+    return update_issue(db, issue_id, updates)
 
 @router.delete("/issues/{issue_id}")
 def delete_issue_route(
     issue_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
 ):
-    deleted = delete_issue(db, issue_id)
+    issue = get_issue_by_id(db, issue_id)
 
-    if not deleted:
-         raise HTTPException(
-            status_code=404,
-            detail="Issue not found"
-        )
+    if not issue:
+        raise HTTPException(status_code=404, detail="Issue not found")
 
-    return {
-        "message": "Issue deleted successfully"
-    }
+    if current_user.role != "admin" and issue.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not allowed")
+
+    delete_issue(db, issue_id)
+
+    return {"message": "Issue deleted successfully"}
