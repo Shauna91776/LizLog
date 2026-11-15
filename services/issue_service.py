@@ -1,3 +1,4 @@
+
 from sqlalchemy.orm import Session
 from models import IssueDB
 
@@ -11,26 +12,30 @@ def create_issue(db: Session, reference_number, title, description, location, us
         user_id=user_id
     )
 
-    db.add(db_issue)
-    db.commit()
-    db.refresh(db_issue)
-    return db_issue
+    try:
+        db.add(db_issue)
+        db.commit()
+        db.refresh(db_issue)
+        return db_issue
+    except Exception:
+        db.rollback()
+        raise
 
 
 def get_issues(db: Session):
     return db.query(IssueDB).all()
 
 
-def get_user_issues(db, user_id: int):
+def get_user_issues(db: Session, user_id: int):
     return db.query(IssueDB).filter(IssueDB.user_id == user_id).all()
 
-def get_issue_by_id(db, issue_id: int):
+
+def get_issue_by_id(db: Session, issue_id: int):
     return db.query(IssueDB).filter(IssueDB.id == issue_id).first()
 
 
-#allow for user to not entire information that is not necessary
-def update_issue(db, issue_id: int, updates):
-    issue = db.query(IssueDB).filter(IssueDB.id == issue_id).first()
+def update_issue(db: Session, issue_id: int, updates):
+    issue = get_issue_by_id(db, issue_id)
 
     if not issue:
         return None
@@ -47,18 +52,25 @@ def update_issue(db, issue_id: int, updates):
     if updates.status is not None:
         issue.status = updates.status
 
-    db.commit()
-    db.refresh(issue)
+    try:
+        db.commit()
+        db.refresh(issue)
+        return issue
+    except Exception:
+        db.rollback()
+        raise
 
-    return issue
 
-def delete_issue(db, issue_id: int):
-    issue = db.query(IssueDB).filter(IssueDB.id == issue_id).first()
+def delete_issue(db: Session, issue_id: int):
+    issue = get_issue_by_id(db, issue_id)
 
     if not issue:
         return False
-    
-    db.delete(issue)
-    db.commit()
 
-    return True
+    try:
+        db.delete(issue)
+        db.commit()
+        return True
+    except Exception:
+        db.rollback()
+        raise

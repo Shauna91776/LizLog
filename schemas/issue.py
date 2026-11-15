@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Optional
 from datetime import datetime
 
@@ -8,7 +8,16 @@ class IssueCreate(BaseModel):
     title: str
     description: str
     location: str
-    
+
+    @field_validator("reference_number", "title", "description", "location")
+    @classmethod
+    def validate_required_fields(cls, value):
+        value = value.strip()
+
+        if not value:
+            raise ValueError("This field cannot be empty")
+
+        return value
 
 
 class IssueResponse(BaseModel):
@@ -25,9 +34,21 @@ class IssueResponse(BaseModel):
         from_attributes = True
 
 
-
 class IssueUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
     location: Optional[str] = None
-    status: Optional[str] = None     
+    status: Optional[str] = None
+
+    @field_validator("title", "description", "location", "status")
+    @classmethod
+    def validate_optional_fields(cls, value):
+        if value is None:
+            return value
+
+        value = value.strip()
+
+        if not value:
+            raise ValueError("This field cannot be empty")
+
+        return value

@@ -70,13 +70,7 @@ def get_my_issues_route(
 #     return get_user_issues(db, user_id)
 
 
-# TEST AUTH
-@router.get("/protected-test")
-def protected_route(current_user=Depends(get_current_user)):
-    return {
-        "message": "You are logged in",
-        "user": current_user.email
-    }
+
 
 @router.get("/issues/{issue_id}", response_model=IssueResponse)
 def get_issue_route(
