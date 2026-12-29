@@ -1,0 +1,116 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<h2>Administrator Dashboard</h2>
+
+<hr>
+
+<h3>Registered Users</h3>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Role</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.role }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<hr>
+
+<h3>All Reported Issues</h3>
+
+{% if issues %}
+    {% for issue in issues %}
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>Issue #{{ issue.id }}</h5>
+
+                <p>
+                    <strong>Reported by:</strong>
+                    {{ issue.user.username }}
+                </p>
+
+                <p>
+                    <strong>Description:</strong>
+                    {{ issue.description }}
+                </p>
+
+                <p>
+                    <strong>Street:</strong>
+                    {{ issue.street }}
+                </p>
+
+                {% if issue.contacts %}
+                    <p>
+                        <strong>Other Contacts:</strong>
+                        {{ issue.contacts }}
+                    </p>
+                {% endif %}
+
+                <form method="POST"
+      action="{{ url_for('admin.update_issue_status', issue_id=issue.id) }}">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <div class="form-group">
+        <label for="status-{{ issue.id }}">Update Status</label>
+
+        <select class="form-control"
+                id="status-{{ issue.id }}"
+                name="status">
+
+            <option value="No progress"
+                {% if issue.status == "No progress" %}selected{% endif %}>
+                No progress
+            </option>
+
+            <option value="In progress"
+                {% if issue.status == "In progress" %}selected{% endif %}>
+                In progress
+            </option>
+
+            <option value="Complete"
+                {% if issue.status == "Complete" %}selected{% endif %}>
+                Complete
+            </option>
+
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Save Status
+    </button>
+
+</form>
+
+                <small>
+                    Reported: {{ issue.date_created }}
+                </small>
+
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No reported issues found.</p>
+{% endif %}
+
+{% endblock %}

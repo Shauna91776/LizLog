@@ -1,6 +1,23 @@
+# Environment Secrets & Credentials (CRITICAL for security)
 .env
-venv/
-myenv/
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# IDE & Code Editor Configurations
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+messages.db
 __pycache__/
 *.py[cod]
+# Local databases and development environments
+*.db
+.venv/
+venv/
 .pytest_cache/

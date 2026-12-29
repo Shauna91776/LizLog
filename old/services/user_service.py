@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException
 
-from models import UserDB
-from auth.security import hash_password, verify_password
+from old.models import UserDB
+from old.auth.security import hash_password, verify_password
 
 
 def create_user(db: Session, name: str, email: str, password: str):

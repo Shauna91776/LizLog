@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
-from database import SessionLocal
-from schemas.user import UserCreate, UserResponse
-from services.user_service import create_user, get_user_by_email
-from models import UserDB
-from auth.dependencies import get_current_user
-from auth.permissions import require_admin
+from old.database import SessionLocal
+from old.schemas.user import UserCreate, UserResponse
+from old.services.user_service import create_user, get_user_by_email
+from old.models import UserDB
+from old.auth.dependencies import get_current_user
+from old.auth.permissions import require_admin
 
 router = APIRouter()
 

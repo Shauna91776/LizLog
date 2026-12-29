@@ -2,9 +2,9 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer
 from sqlalchemy.orm import Session
 
-from database import SessionLocal
-from auth.jwt import decode_access_token
-from models import UserDB
+from old.database import SessionLocal
+from old.auth.jwt import decode_access_token
+from old.models import UserDB
 
 security = HTTPBearer()
 

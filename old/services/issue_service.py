@@ -1,6 +1,6 @@
 
 from sqlalchemy.orm import Session
-from models import IssueDB
+from old.models import IssueDB
 
 
 def create_issue(db: Session, reference_number, title, description, location, user_id):

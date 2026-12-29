@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from database import SessionLocal
-from schemas.issue import IssueCreate, IssueResponse, IssueUpdate
-from services.issue_service import (
+from old.database import SessionLocal
+from old.schemas.issue import IssueCreate, IssueResponse, IssueUpdate
+from old.services.issue_service import (
     create_issue,
     get_issues,
     get_user_issues,
@@ -11,7 +11,7 @@ from services.issue_service import (
     update_issue,
     delete_issue,
 )
-from auth.dependencies import get_current_user
+from old.auth.dependencies import get_current_user
 
 router = APIRouter()
 
