@@ -33,10 +33,23 @@ def create_app(test_config=None):
     app.config["SQLALCHEMY_DATABASE_URI"] = (
         f"sqlite:///{database_path.as_posix()}"
     )
+    
+    # Image upload configuration
+    app.config["UPLOAD_FOLDER"] = str(
+        Path(app.instance_path) / "uploads"
+    )
+
+    app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
     # Override defaults when running tests
     if test_config:
         app.config.update(test_config)
+        
+    # Create the upload folder if it does not exist
+    Path(app.config["UPLOAD_FOLDER"]).mkdir(
+        parents=True,
+        exist_ok=True
+)
         
         
     # Ensure a secret key is always configured

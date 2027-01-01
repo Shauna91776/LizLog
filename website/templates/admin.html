@@ -55,6 +55,16 @@
                 <p>
                     <strong>Street:</strong>
                     {{ issue.street }}
+                    {% if issue.image %}
+    <div class="mb-3">
+        <strong>Attached Image:</strong>
+        <br>
+        <img src="{{ url_for('views.view_issue_image', issue_id=issue.id) }}"
+             alt="Image attached to issue #{{ issue.id }}"
+             class="img-fluid rounded mt-2"
+             style="max-width: 400px;">
+    </div>
+{% endif %}
                 </p>
 
                 {% if issue.contacts %}

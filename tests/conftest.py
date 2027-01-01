@@ -10,10 +10,13 @@ from werkzeug.security import generate_password_hash
 def app(tmp_path):
     database_file = tmp_path / "test.db"
 
+    upload_folder = tmp_path / "uploads"
+
     app = create_app({
         "TESTING": True,
         "SECRET_KEY": "test-secret-key",
         "SQLALCHEMY_DATABASE_URI": f"sqlite:///{database_file.as_posix()}",
+        "UPLOAD_FOLDER": str(upload_folder),
         "WTF_CSRF_ENABLED": False
     })
 
