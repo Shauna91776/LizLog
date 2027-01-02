@@ -1,116 +1,170 @@
 
 {% extends "base.html" %}
 
-{% block title %}LizLog Dashboard{% endblock %}
+{% block title %}Dashboard | LizLog{% endblock %}
 
 {% block content %}
 
-<h2>Welcome, {{ user.username }}</h2>
-
-<hr>
-
-<h4>Report a Problem</h4>
-
-<form method="POST" enctype="multipart/form-data">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-    <div class="form-group">
-        <label for="description">Issue Description</label>
-        <textarea class="form-control"
-                  id="description"
-                  name="description"
-                  maxlength="1000"
-                  required></textarea>
+<div class="dashboard-header">
+    <div>
+        <p class="dashboard-eyebrow">YOUR LIZLOG WORKSPACE</p>
+        <h2>Welcome back, {{ user.username }} 🌻</h2>
+        <p class="dashboard-subtitle">
+            Every issue deserves attention. Let's make a difference together.
+        </p>
     </div>
-
-    <div class="form-group">
-        <label for="street">Street Affected</label>
-        <input type="text"
-               class="form-control"
-               id="street"
-               name="street"
-               maxlength="200"
-               required>
-    </div>
-
-    <div class="form-group">
-        <label for="contacts">Other Contacts Involved (Optional)</label>
-        <textarea class="form-control"
-                  id="contacts"
-                  name="contacts"
-                  maxlength="500"></textarea>
-    </div>
-
-    <div class="form-group">
-    <label for="image">Attach an Image (Optional)</label>
-    <input type="file"
-           class="form-control"
-           id="image"
-           name="image"
-           accept=".jpg,.jpeg,.png,.webp">
-    <small class="form-text text-muted">
-        Accepted formats: JPG, PNG and WebP. Maximum size: 5 MB.
-    </small>
 </div>
 
-    <button type="submit" class="btn btn-primary">
-        Submit Issue
-    </button>
-</form>
 
-<hr>
+<!-- Report an Issue -->
 
-<h4>My Reported Issues</h4>
+<section class="dashboard-section">
 
-{% if issues %}
-    {% for issue in issues %}
-        <div class="card mb-3">
-            <div class="card-body">
-
-                <h5>Issue #{{ issue.id }}</h5>
-
-                <p>
-                    <strong>Description:</strong>
-                    {{ issue.description }}
-                </p>
-
-                <p>
-                    <strong>Street:</strong>
-                    {{ issue.street }}
-                    {% if issue.image %}
-    <div class="mb-3">
-        <strong>Attached Image:</strong>
-        <br>
-        <img src="{{ url_for('views.view_issue_image', issue_id=issue.id) }}"
-             alt="Image attached to issue #{{ issue.id }}"
-             class="img-fluid rounded mt-2"
-             style="max-width: 400px;">
+    <div class="section-heading">
+        <div>
+            <h3>Report an Issue</h3>
+            <p>Tell us about a problem that needs attention.</p>
+        </div>
     </div>
-{% endif %}
-                </p>
 
-                {% if issue.contacts %}
-                    <p>
-                        <strong>Other Contacts:</strong>
-                        {{ issue.contacts }}
-                    </p>
-                {% endif %}
+    <div class="dashboard-form-card">
 
-                <p>
-                    <strong>Status:</strong>
-                    {{ issue.status }}
-                    
-                </p>
+        <form method="POST" enctype="multipart/form-data">
 
-                <a href="{{ url_for('views.edit_issue', issue_id=issue.id) }}"
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="description">Issue Description</label>
+                <textarea class="form-control"
+                          id="description"
+                          name="description"
+                          maxlength="1000"
+                          placeholder="Describe the problem..."
+                          required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="street">Street Affected</label>
+                <input type="text"
+                       class="form-control"
+                       id="street"
+                       name="street"
+                       maxlength="200"
+                       placeholder="Enter the street name"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="contacts">Other Contacts Involved (Optional)</label>
+                <textarea class="form-control"
+                          id="contacts"
+                          name="contacts"
+                          maxlength="500"
+                          placeholder="Add any relevant contact details..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Attach an Image (Optional)</label>
+                <input type="file"
+                       class="form-control"
+                       id="image"
+                       name="image"
+                       accept=".jpg,.jpeg,.png,.webp">
+
+                <small class="form-text text-muted">
+                    Accepted formats: JPG, PNG and WebP. Maximum size: 5 MB.
+                </small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Submit Issue
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- My Reported Issues -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h3>My Reported Issues</h3>
+            <p>Keep track of the issues you've submitted.</p>
+        </div>
+    </div>
+
+    {% if issues %}
+
+        {% for issue in issues %}
+
+            <div class="card issue-card">
+                <div class="card-body">
+
+                    <div class="issue-card-header">
+                        <h5>Issue #{{ issue.id }}</h5>
+
+                        <span class="status-pill status-{{ issue.status|lower|replace(' ', '-') }}">
+                            {{ issue.status }}
+                        </span>
+                    </div>
+
+                    <div class="issue-details">
+
+                        <p>
+                            <strong>Description</strong>
+                            <br>
+                            {{ issue.description }}
+                        </p>
+
+                        <p>
+                            <strong>Street Affected</strong>
+                            <br>
+                            {{ issue.street }}
+                        </p>
+
+                        {% if issue.contacts %}
+                            <p>
+                                <strong>Other Contacts</strong>
+                                <br>
+                                {{ issue.contacts }}
+                            </p>
+                        {% endif %}
+
+                    </div>
+
+                    {% if issue.image %}
+                        <div class="issue-image">
+                            <strong>Attached Image</strong>
+                            <br>
+                            <img src="{{ url_for('views.view_issue_image', issue_id=issue.id) }}"
+                                 alt="Image attached to issue #{{ issue.id }}"
+                                 class="img-fluid rounded mt-2">
+                        </div>
+                    {% endif %}
+
+                    <div class="issue-card-footer">
+
+                        <small class="issue-date">
+                            Reported:
+                            {{ issue.local_date_created.strftime('%Y-%m-%d %H:%M') }}
+                            (SAST)
+                        </small>
+
+                        <div class="issue-actions">
+
+                            <a href="{{ url_for('views.edit_issue', issue_id=issue.id) }}"
    class="btn btn-primary">
     Edit Issue
 </a>
 
-
 <form method="POST"
-      action="{{ url_for('views.delete_issue', issue_id=issue.id) }}"
-      style="display: inline;">
+      action="{{ url_for('views.delete_issue', issue_id=issue.id) }}">
 
     <input type="hidden"
            name="csrf_token"
@@ -124,18 +178,25 @@
 
 </form>
 
+                        </div>
 
-                <small>
-                    Reported:
-                    {{ issue.local_date_created.strftime('%Y-%m-%d %H:%M') }}
-                    (SAST)
-                </small>
+                    </div>
 
+                </div>
             </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-state">
+            <span>🌻</span>
+            <h4>No reported issues yet</h4>
+            <p>When you submit an issue, it will appear here.</p>
         </div>
-    {% endfor %}
-{% else %}
-    <p>You haven't reported any issues yet.</p>
-{% endif %}
+
+    {% endif %}
+
+</section>
 
 {% endblock %}

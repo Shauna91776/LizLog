@@ -1,71 +1,103 @@
 
 {% extends "base.html" %}
 
-{% block title %}Edit Issue{% endblock %}
+{% block title %}Edit Issue | LizLog{% endblock %}
 
 {% block content %}
 
-<h2>Edit Issue #{{ issue.id }}</h2>
+<div class="dashboard-header">
+    <p class="dashboard-eyebrow">ISSUE MANAGEMENT</p>
+    <h2>Edit Issue #{{ issue.id }} 🌻</h2>
+    <p class="dashboard-subtitle">
+        Update the details of your reported community issue.
+    </p>
+</div>
 
-<form method="POST">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="dashboard-section">
 
-    <div class="form-group">
-        <label for="description">Issue Description</label>
-        <textarea class="form-control"
-                  id="description"
-                  name="description"
-                  maxlength="1000"
-                  required>{{ issue.description }}</textarea>
+    <div class="dashboard-form-card">
+
+        <div class="section-heading">
+            <h3>Issue Details</h3>
+            <p>Make the necessary changes below.</p>
+        </div>
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="description">Issue Description</label>
+                <textarea class="form-control"
+                          id="description"
+                          name="description"
+                          maxlength="1000"
+                          rows="4"
+                          required>{{ issue.description }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="street">Street Affected</label>
+                <input type="text"
+                       class="form-control"
+                       id="street"
+                       name="street"
+                       value="{{ issue.street }}"
+                       maxlength="200"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="contacts">Other Contacts Involved</label>
+                <textarea class="form-control"
+                          id="contacts"
+                          name="contacts"
+                          maxlength="500"
+                          rows="3">{{ issue.contacts or '' }}</textarea>
+                <small class="form-text text-muted">
+                    This field is optional.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Issue Status</label>
+                <select class="form-control" id="status" name="status" required>
+
+                    <option value="No progress"
+                        {% if issue.status == "No progress" %}selected{% endif %}>
+                        No progress
+                    </option>
+
+                    <option value="In progress"
+                        {% if issue.status == "In progress" %}selected{% endif %}>
+                        In progress
+                    </option>
+
+                    <option value="Complete"
+                        {% if issue.status == "Complete" %}selected{% endif %}>
+                        Complete
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="issue-card-footer">
+
+                <a href="{{ url_for('views.dashboard') }}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
     </div>
 
-    <div class="form-group">
-        <label for="street">Street Affected</label>
-        <input type="text"
-               class="form-control"
-               id="street"
-               name="street"
-               value="{{ issue.street }}"
-               maxlength="200"
-               required>
-    </div>
-
-    <div class="form-group">
-        <label for="contacts">Other Contacts Involved</label>
-        <textarea class="form-control"
-                  id="contacts"
-                  name="contacts"
-                  maxlength="500">{{ issue.contacts or '' }}</textarea>
-    </div>
-
-    <div class="form-group">
-        <label for="status">Issue Status</label>
-        <select class="form-control" id="status" name="status" required>
-            <option value="No progress"
-                {% if issue.status == "No progress" %}selected{% endif %}>
-                No progress
-            </option>
-
-            <option value="In progress"
-                {% if issue.status == "In progress" %}selected{% endif %}>
-                In progress
-            </option>
-
-            <option value="Complete"
-                {% if issue.status == "Complete" %}selected{% endif %}>
-                Complete
-            </option>
-        </select>
-    </div>
-
-    <button type="submit" class="btn btn-primary">
-        Save Changes
-    </button>
-
-    <a href="{{ url_for('views.dashboard') }}"
-       class="btn btn-secondary">
-        Cancel
-    </a>
-</form>
+</div>
 
 {% endblock %}
